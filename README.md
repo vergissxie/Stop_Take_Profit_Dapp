@@ -1,30 +1,52 @@
 # stop_take_dapp
 
-Stop-loss / take-profit DApp monorepo with contracts, frontend, backend indexer, and observability hooks.
+Stop-loss / take-profit DApp monorepo (frontend + backend indexer + contracts).
 
-## Project status
+## Current stage
 
-- Current stage: beta demo, suitable for local development and GitHub portfolio showcase.
-- Not yet production-ready: executor/relayer high availability, persistent monitoring, and full security audit are still required.
+- Beta demo for local use and GitHub showcase.
+- Not production ready yet (no HA executor, no full audit).
 
-## Tech stack
+## Project overview
 
-- Frontend: Next.js (App Router), TypeScript, Wagmi, Viem, RainbowKit, TanStack Query, Tailwind
-- Backend: Fastify, Prisma, PostgreSQL
-- Contracts: Foundry (primary), Hardhat (optional)
+This project is a stop-loss / take-profit DApp demo with three parts:
 
-## Monorepo layout
+- Frontend: wallet connection, order operations, and timeline visualization.
+- Backend: event indexing API, status aggregation, and transaction metric endpoints.
+- Contracts integration: callback/reactive contract reads and write transaction flows.
 
-- `contracts`: Solidity contracts and Foundry config
-- `frontend`: Next.js DApp UI
-- `backend`: API + indexer worker
-- `scripts`: ABI sync and smoke scripts
-- `shared`: shared schemas/utilities
-- `types`: shared domain and ABI typing packages
+## Feature summary
 
-## Quick start (local)
+- Order read modes:
+- Chain mode: read directly from blockchain.
+- Backend mode: read indexed timeline from backend and auto-fallback when unavailable.
 
-1. Install dependencies.
+- Order actions:
+- Approve token allowance.
+- Create stop-loss / take-profit order.
+- Pause / resume / cancel order.
+- Owner rescue actions for ETH/ERC20 emergency handling.
+
+- Data and observability:
+- Order list with status distribution.
+- Event timeline (chain recent window + backend historical pagination).
+- Tx lifecycle metrics upload and API aggregation.
+
+## Typical user flows
+
+1. Connect wallet.
+1. Approve token allowance.
+1. Create order.
+1. Monitor timeline and status.
+1. Pause/resume/cancel when needed.
+
+## Scope and limitations
+
+- Blockchain data is public by nature; this demo currently shows global order view by contract.
+- Backend history depends on indexer progress and database availability.
+- This repo is for demo and development, not a production trading system.
+
+## 1) Install
 
 ```bash
 corepack enable
@@ -32,54 +54,41 @@ corepack pnpm --version
 corepack pnpm install
 ```
 
-1. Configure environment files.
+## 2) Prepare env files
 
 ```bash
 copy frontend\.env.example frontend\.env.local
 copy backend\.env.example backend\.env.local
 ```
 
-## Usage modes
-
-### A) Frontend demo only (no database required)
-
-Use this mode if you only want to showcase UI and chain-direct reads/writes.
-
-1. Start frontend.
+## 3) Run mode A: frontend only (no database)
 
 ```bash
 corepack pnpm --filter frontend dev
 ```
 
-1. Open <http://localhost:3000>
+Open <http://localhost:3000> and keep read mode as chain.
 
-1. In page header, keep read mode as `chain` (or `fallback` when backend is unavailable).
+## 4) Run mode B: full feature (database + backend + indexer)
 
-### B) Full feature mode (database + backend + indexer)
+### 4.1 Start PostgreSQL
 
-Use this mode for backend timeline/history, API stats, and indexed event views.
+Option A: local service on localhost:5432 with database stop_take.
 
-1. Start PostgreSQL (choose one option).
-
-Option 1: local PostgreSQL service
-
-- Ensure PostgreSQL is running on `localhost:5432`
-- Ensure database exists, e.g. `stop_take`
-
-Option 2: Docker
+Option B: Docker
 
 ```bash
 docker run --name stop-take-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=stop_take -p 5432:5432 -d postgres:16
 ```
 
-1. Prepare backend DB schema.
+### 4.2 Init DB schema
 
 ```bash
 corepack pnpm --filter backend prisma:generate
 corepack pnpm --filter backend prisma:migrate
 ```
 
-1. Start services in separate terminals.
+### 4.3 Start services (3 terminals)
 
 ```bash
 corepack pnpm dev
@@ -87,101 +96,43 @@ corepack pnpm dev:backend
 corepack pnpm dev:indexer
 ```
 
-1. Verify backend endpoints.
+### 4.4 Verify backend
 
 ```bash
 curl http://localhost:4000/health
 curl http://localhost:4000/indexer/status
+curl "http://localhost:4000/events/history?page=1&pageSize=5"
 ```
 
-## Troubleshooting (Windows)
+## Troubleshooting
 
-If you see `'pnpm' is not recognized` when running `corepack pnpm dev`, run:
+If `pnpm` is not recognized:
 
 ```bash
 corepack pnpm pm:fix
 corepack pnpm pm:doctor
 ```
 
-Then start frontend again:
-
-```bash
-corepack pnpm dev
-```
-
-If backend is shown as online but timeline still falls back to chain mode:
-
-1. Ensure backend and indexer terminals are running.
-
-1. Restart backend so latest routes are loaded.
+If backend shows online but timeline falls back to chain:
 
 ```bash
 corepack pnpm dev:backend
-```
-
-1. Probe backend routes.
-
-```bash
 curl http://localhost:4000/health
 curl "http://localhost:4000/events/history?page=1&pageSize=5"
 curl http://localhost:4000/events/recent
 ```
 
-## Core capabilities
-
-- Read mode switching: `chain`, `backend`, `fallback`
-- Write flows: approve, create, pause, resume, cancel
-- Rescue panel: rescue ETH/ERC20 (amount and all)
-- Timeline and status distribution views
-- Tx lifecycle metrics emitted by frontend and aggregated by backend
-- Emergency rollback to chain mode in UI
-
-## API smoke checks
-
-```bash
-curl http://localhost:4000/health
-curl http://localhost:4000/indexer/status
-curl http://localhost:4000/orders/stats
-curl http://localhost:4000/metrics/tx/recent
-curl http://localhost:4000/metrics/tx/stats
-```
-
-## Validation commands
+## Validation
 
 ```bash
 corepack pnpm -r typecheck
 corepack pnpm --filter frontend build
 ```
 
-## UAT checklist
+## Security note
 
-1. Wallet and network
-
-- Wallet connects successfully.
-- Target chain is correct before write operations.
-
-1. Read path validation
-
-- Chain mode reads orders/timeline without backend.
-- Backend mode uses indexed timeline.
-- With backend down, fallback mode switches to chain timeline.
-
-1. Write path validation
-
-- Approve/Create/Pause/Resume/Cancel complete with expected status transitions.
-- Non-owner wallet receives permission error.
-- Insufficient allowance fails preflight validation.
-
-1. Observability validation
-
-- `/metrics/tx/recent` includes recent transaction metrics.
-- `/metrics/tx/stats` reflects success/failed distribution.
-
-## Release notes for GitHub publication
-
-- Keep all secrets out of repository (`.env.local`, private keys, RPC keys).
-- Use placeholder values in `*.env.example` only.
-- Include demo screenshots or a short walkthrough video in repository assets.
+- Do not commit `.env.local` or any private key/token.
+- `.env.example` must only contain public or placeholder values.
 
 ## License
 
