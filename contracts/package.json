@@ -1,0 +1,15 @@
+{
+  "name": "contracts",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build": "echo \"Use forge build for Solidity compilation\"",
+    "lint": "echo \"No JS lint configured for contracts\"",
+    "typecheck": "echo \"No TS typecheck configured for contracts\"",
+    "hardhat:compile": "hardhat compile",
+    "hardhat:test": "hardhat test"
+  },
+  "devDependencies": {
+    "hardhat": "^2.22.17"
+  }
+}

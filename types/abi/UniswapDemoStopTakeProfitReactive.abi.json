@@ -1,0 +1,101 @@
+[
+  {
+    "type": "event",
+    "name": "OrderTracked",
+    "inputs": [
+      { "name": "pair", "type": "address", "indexed": true },
+      { "name": "orderId", "type": "uint256", "indexed": true }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "OrderUntracked",
+    "inputs": [
+      { "name": "pair", "type": "address", "indexed": true },
+      { "name": "orderId", "type": "uint256", "indexed": true }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "PairSubscribed",
+    "inputs": [{ "name": "pair", "type": "address", "indexed": true }],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "PairUnsubscribed",
+    "inputs": [{ "name": "pair", "type": "address", "indexed": true }],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "ExecutionTriggered",
+    "inputs": [
+      { "name": "orderId", "type": "uint256", "indexed": true },
+      { "name": "pair", "type": "address", "indexed": true },
+      { "name": "priceConditionMet", "type": "bool", "indexed": false }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "ProcessingError",
+    "inputs": [
+      { "name": "reason", "type": "string", "indexed": false },
+      { "name": "orderId", "type": "uint256", "indexed": false }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "ThresholdCheck",
+    "inputs": [
+      { "name": "orderId", "type": "uint256", "indexed": true },
+      { "name": "calculated", "type": "uint256", "indexed": false },
+      { "name": "threshold", "type": "uint256", "indexed": false },
+      { "name": "conditionMet", "type": "bool", "indexed": false },
+      { "name": "sellToken0", "type": "bool", "indexed": false }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "function",
+    "name": "getActiveOrdersForPair",
+    "stateMutability": "view",
+    "inputs": [{ "name": "pair", "type": "address" }],
+    "outputs": [{ "name": "", "type": "uint256[]" }]
+  },
+  {
+    "type": "function",
+    "name": "pairOrderCount",
+    "stateMutability": "view",
+    "inputs": [{ "name": "", "type": "address" }],
+    "outputs": [{ "name": "", "type": "uint256" }]
+  },
+  {
+    "type": "function",
+    "name": "subscribedPairs",
+    "stateMutability": "view",
+    "inputs": [{ "name": "", "type": "address" }],
+    "outputs": [{ "name": "", "type": "bool" }]
+  },
+  {
+    "type": "function",
+    "name": "trackedOrders",
+    "stateMutability": "view",
+    "inputs": [{ "name": "", "type": "uint256" }],
+    "outputs": [
+      { "name": "id", "type": "uint256" },
+      { "name": "pair", "type": "address" },
+      { "name": "sellToken0", "type": "bool" },
+      { "name": "coefficient", "type": "uint256" },
+      { "name": "threshold", "type": "uint256" },
+      { "name": "orderType", "type": "uint8" },
+      { "name": "status", "type": "uint8" },
+      { "name": "lastTriggeredAt", "type": "uint256" },
+      { "name": "triggerCount", "type": "uint8" }
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "name": "scripts",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "sync:abis": "node ./sync-abis/index.mjs",
+    "smoke": "node ./smoke-tests/index.mjs",
+    "build": "echo \"scripts package has no build step\"",
+    "lint": "echo \"TODO: add lint\"",
+    "typecheck": "echo \"no typecheck yet\""
+  }
+}

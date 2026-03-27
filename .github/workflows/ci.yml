@@ -1,0 +1,111 @@
+name: ci
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      node: ${{ steps.filter.outputs.node }}
+      contracts: ${{ steps.filter.outputs.contracts }}
+      scripts: ${{ steps.filter.outputs.scripts }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Detect changed paths
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            node:
+              - 'package.json'
+              - 'pnpm-workspace.yaml'
+              - 'frontend/**'
+              - 'backend/**'
+              - 'shared/**'
+              - 'types/**'
+              - 'scripts/**'
+            contracts:
+              - 'contracts/**'
+            scripts:
+              - 'scripts/**'
+
+  node-checks:
+    needs: changes
+    if: ${{ needs.changes.outputs.node == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Lint workspace
+        run: pnpm -r lint
+
+      - name: Typecheck workspace
+        run: pnpm -r typecheck
+
+      - name: Build frontend
+        run: pnpm --filter frontend build
+
+  smoke-tests:
+    needs: [changes, node-checks]
+    if: ${{ needs.changes.outputs.scripts == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Run smoke tests
+        run: pnpm --filter scripts smoke
+
+  contracts-checks:
+    needs: changes
+    if: ${{ needs.changes.outputs.contracts == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Foundry format check
+        working-directory: contracts
+        run: forge fmt --check
+
+      - name: Foundry build
+        working-directory: contracts
+        run: forge build

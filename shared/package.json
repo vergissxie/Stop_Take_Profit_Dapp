@@ -1,0 +1,14 @@
+{
+  "name": "@dapp/shared",
+  "private": true,
+  "version": "0.1.0",
+  "types": "index.ts",
+  "scripts": {
+    "build": "echo \"shared package has no build step yet\"",
+    "lint": "echo \"TODO: add lint\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

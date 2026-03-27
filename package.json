@@ -1,0 +1,19 @@
+{
+  "name": "dapp-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "pm:doctor": "corepack --version && corepack pnpm --version",
+    "pm:fix": "corepack enable && corepack prepare pnpm@10.0.0 --activate",
+    "dev": "corepack pnpm --filter frontend dev",
+    "dev:backend": "corepack pnpm --filter backend dev",
+    "dev:indexer": "corepack pnpm --filter backend dev:indexer",
+    "build": "corepack pnpm -r build",
+    "typecheck": "corepack pnpm -r typecheck",
+    "lint": "corepack pnpm -r lint",
+    "format": "corepack pnpm -r --if-present format",
+    "contracts:build": "cd contracts && forge build",
+    "contracts:test": "cd contracts && forge test"
+  }
+}

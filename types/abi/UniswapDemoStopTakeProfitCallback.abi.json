@@ -1,0 +1,140 @@
+[
+  {
+    "type": "event",
+    "name": "StopOrderCreated",
+    "inputs": [
+      { "name": "pair", "type": "address", "indexed": true },
+      { "name": "orderId", "type": "uint256", "indexed": true },
+      { "name": "sellToken0", "type": "bool", "indexed": false },
+      { "name": "tokenSell", "type": "address", "indexed": false },
+      { "name": "tokenBuy", "type": "address", "indexed": false },
+      { "name": "amount", "type": "uint256", "indexed": false },
+      { "name": "coefficient", "type": "uint256", "indexed": false },
+      { "name": "threshold", "type": "uint256", "indexed": false },
+      { "name": "orderType", "type": "uint8", "indexed": false }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "StopOrderExecuted",
+    "inputs": [
+      { "name": "pair", "type": "address", "indexed": true },
+      { "name": "orderId", "type": "uint256", "indexed": true },
+      { "name": "tokenSell", "type": "address", "indexed": false },
+      { "name": "tokenBuy", "type": "address", "indexed": false },
+      { "name": "amountIn", "type": "uint256", "indexed": false },
+      { "name": "amountOut", "type": "uint256", "indexed": false }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "StopOrderCancelled",
+    "inputs": [{ "name": "orderId", "type": "uint256", "indexed": true }],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "StopOrderPaused",
+    "inputs": [{ "name": "orderId", "type": "uint256", "indexed": true }],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "StopOrderResumed",
+    "inputs": [{ "name": "orderId", "type": "uint256", "indexed": true }],
+    "anonymous": false
+  },
+  {
+    "type": "function",
+    "name": "createStopOrder",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      { "name": "pair", "type": "address" },
+      { "name": "sellToken0", "type": "bool" },
+      { "name": "amount", "type": "uint256" },
+      { "name": "coefficient", "type": "uint256" },
+      { "name": "threshold", "type": "uint256" },
+      { "name": "orderType", "type": "uint8" }
+    ],
+    "outputs": [{ "name": "", "type": "uint256" }]
+  },
+  {
+    "type": "function",
+    "name": "executeStopOrder",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      { "name": "sender", "type": "address" },
+      { "name": "orderId", "type": "uint256" }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "cancelStopOrder",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "orderId", "type": "uint256" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "pauseStopOrder",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "orderId", "type": "uint256" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "resumeStopOrder",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "orderId", "type": "uint256" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "getAllOrders",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256[]" }]
+  },
+  {
+    "type": "function",
+    "name": "getActiveOrders",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256[]" }]
+  },
+  {
+    "type": "function",
+    "name": "getCurrentPrice",
+    "stateMutability": "view",
+    "inputs": [
+      { "name": "pair", "type": "address" },
+      { "name": "sellToken0", "type": "bool" }
+    ],
+    "outputs": [{ "name": "", "type": "uint256" }]
+  },
+  {
+    "type": "function",
+    "name": "stopOrders",
+    "stateMutability": "view",
+    "inputs": [{ "name": "", "type": "uint256" }],
+    "outputs": [
+      { "name": "id", "type": "uint256" },
+      { "name": "pair", "type": "address" },
+      { "name": "tokenSell", "type": "address" },
+      { "name": "tokenBuy", "type": "address" },
+      { "name": "amount", "type": "uint256" },
+      { "name": "sellToken0", "type": "bool" },
+      { "name": "coefficient", "type": "uint256" },
+      { "name": "threshold", "type": "uint256" },
+      { "name": "orderType", "type": "uint8" },
+      { "name": "status", "type": "uint8" },
+      { "name": "createdAt", "type": "uint256" },
+      { "name": "executedAt", "type": "uint256" },
+      { "name": "retryCount", "type": "uint8" },
+      { "name": "lastExecutionAttempt", "type": "uint256" }
+    ]
+  }
+]
